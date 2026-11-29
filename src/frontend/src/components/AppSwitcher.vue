@@ -5,25 +5,22 @@ type AppId = 'calendar' | 'tracker' | 'auth';
 
 const props = defineProps<{ current: AppId }>();
 
-const apps: { id: AppId; name: string; icon: string; url: string; repo: string }[] = [
+const apps: { id: AppId; name: string; url: string; repo: string }[] = [
     {
         id: 'calendar',
         name: 'Calendar',
-        icon: 'pi pi-calendar',
         url: 'https://calendar.legacy-group.tech',
         repo: 'https://github.com/Legacy-xForce/legacy-calendar'
     },
     {
         id: 'tracker',
         name: 'Tracker',
-        icon: 'pi pi-map-marker',
         url: 'https://tracker.legacy-group.tech',
         repo: 'https://github.com/Legacy-xForce/legacytracker'
     },
     {
         id: 'auth',
         name: 'Auth',
-        icon: 'pi pi-shield',
         url: 'https://auth.legacy-group.tech',
         repo: 'https://github.com/Legacy-xForce/legacy-auth'
     }
@@ -103,11 +100,19 @@ onBeforeUnmount(() => {
                         class="pressable flex flex-col items-center gap-2 rounded-xl p-2 no-underline"
                         :class="app.id === current ? 'bg-surface-850' : 'hover:bg-surface-900'"
                     >
-                        <span
-                            class="flex size-12 items-center justify-center rounded-full"
-                            :class="app.id === current ? 'bg-accent-soft text-accent' : 'bg-surface-900 text-muted'"
-                        >
-                            <i :class="app.icon" class="text-xl!"></i>
+                        <span class="relative block size-12">
+                            <img
+                                :src="`/brand/${app.id}-dark.svg`"
+                                class="app-mark-dark absolute inset-0 size-full"
+                                alt=""
+                                aria-hidden="true"
+                            />
+                            <img
+                                :src="`/brand/${app.id}-light.svg`"
+                                class="app-mark-light absolute inset-0 hidden size-full"
+                                alt=""
+                                aria-hidden="true"
+                            />
                         </span>
                         <span class="text-body text-fg text-center leading-tight">{{ app.name }}</span>
                     </a>
