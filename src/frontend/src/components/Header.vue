@@ -23,7 +23,7 @@ const items = computed(() => HEADER_NAVIGATION.filter((item) => !item.adminOnly 
         <div class="flex h-full items-center gap-8 px-6">
             <router-link :to="{ name: 'calendar' }" class="text-fg flex items-center gap-2.5 no-underline">
                 <AppLogo class="size-6" />
-                <span class="font-display text-title font-semibold tracking-tight">Legacy</span>
+                <span class="display-text text-title">Legacy <span class="text-muted">Calendar</span></span>
             </router-link>
 
             <nav v-if="isAuthenticated" class="flex items-center gap-1" aria-label="Main">

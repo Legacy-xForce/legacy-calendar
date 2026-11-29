@@ -149,7 +149,7 @@ const onLeave = () => {
     >
         <div class="text-fg flex items-center gap-2.5">
             <AppLogo class="size-6" />
-            <span class="font-display text-title font-semibold tracking-tight">Legacy</span>
+            <span class="display-text text-title">Legacy <span class="text-muted">Calendar</span></span>
             <span class="text-meta text-subtle ml-auto">Guest invite</span>
         </div>
 
