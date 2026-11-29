@@ -148,7 +148,7 @@ const onLeave = () => {
         :class="event && !notFound ? 'pb-[calc(6rem+env(safe-area-inset-bottom))]' : 'pb-10'"
     >
         <div class="text-fg flex items-center gap-2.5">
-            <AppLogo class="size-6" />
+            <AppLogo />
             <span class="display-text text-title">Legacy <span class="text-muted">Calendar</span></span>
             <span class="text-meta text-subtle ml-auto">Guest invite</span>
         </div>

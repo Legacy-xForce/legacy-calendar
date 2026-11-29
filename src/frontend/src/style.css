@@ -382,6 +382,19 @@ h4,
     letter-spacing: -0.015em;
 }
 
+/* The pack ships dark and light glyphs; follow the app's light theme. */
+.app-mark-light {
+    display: none;
+}
+
+html[data-theme='catppuccin-latte'] .app-mark-dark {
+    display: none;
+}
+
+html[data-theme='catppuccin-latte'] .app-mark-light {
+    display: block;
+}
+
 button,
 [role='button'] {
     touch-action: manipulation;

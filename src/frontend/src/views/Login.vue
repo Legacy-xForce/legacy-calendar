@@ -37,7 +37,7 @@ const handleSignIn = async () => {
     >
         <div class="animate-rise-in flex w-full max-w-sm flex-col gap-8">
             <div class="flex flex-col items-center gap-4 text-center">
-                <AppLogo class="text-fg size-12" />
+                <AppLogo size="lg" />
                 <div>
                     <h1 class="text-display m-0">Legacy <span class="text-muted">Calendar</span></h1>
                     <p class="text-body text-muted m-0 mt-1">Sign in to see what the group is planning.</p>
