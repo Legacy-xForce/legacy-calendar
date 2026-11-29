@@ -27,7 +27,7 @@ const apps: { id: AppId; name: string; url: string; repo: string }[] = [
     {
         id: 'casino',
         name: 'Casino',
-        url: 'https://casino.legacy-group.tech',
+        url: 'https://legacy-casino.pages.dev',
         repo: 'https://github.com/Legacy-xForce/legacy-casino'
     }
 ];
