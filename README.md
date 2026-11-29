@@ -1,5 +1,13 @@
 # Legacy Calendar
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)"  srcset="docs/brand/calendar-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/brand/calendar-light.svg">
+    <img alt="Legacy Calendar" src="docs/brand/calendar-dark.svg" width="96">
+  </picture>
+</p>
+
 Legacy Calendar is a full-stack event planning and coordination platform built as a monorepo with a Vue 3 frontend and a NestJS backend. It combines a calendar-centric planning experience with event detail views, invitations, attendance tracking, chat, notifications, ride assignments, weather, maps, and admin tools.
 
 The project is designed around a real-time, mobile-friendly workflow: users can manage their own schedule, inspect upcoming events, join or leave attendance, chat inside event rooms, receive push notifications, and upload media or profile pictures. Administrators get user management and impersonation tools for support and moderation.
