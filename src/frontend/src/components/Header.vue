@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import UserAvatar from './UserAvatar.vue';
 import AppLogo from './AppLogo.vue';
+import AppSwitcher from './AppSwitcher.vue';
 import { useSessionStore } from '../stores/session';
 import { ADMIN_ITEM, HEADER_NAVIGATION, stopImpersonating } from '../constants/navigation';
 
@@ -39,48 +40,51 @@ const items = computed(() => HEADER_NAVIGATION.filter((item) => !item.adminOnly 
                 </router-link>
             </nav>
 
-            <div v-if="isAuthenticated" class="ml-auto flex items-center gap-2">
-                <button
-                    v-if="isImpersonating"
-                    type="button"
-                    class="pressable text-meta flex items-center gap-2 rounded-full border border-rose-400/30 bg-rose-400/10 px-3 py-1.5 font-medium text-rose-300 hover:bg-rose-400/15"
-                    @click="stopImpersonating"
-                >
-                    <i class="pi pi-eye text-xs"></i>
-                    Viewing as {{ currentUser?.username }}
-                    <span class="text-rose-200 underline underline-offset-2">Exit</span>
-                </button>
-                <router-link
-                    v-if="currentUser?.isAdmin"
-                    :to="{ name: ADMIN_ITEM.name }"
-                    class="pressable flex size-9 items-center justify-center rounded-full no-underline"
-                    :class="
-                        ADMIN_ITEM.match(route.path)
-                            ? 'bg-surface-850 text-fg'
-                            : 'text-muted hover:bg-surface-900 hover:text-fg'
-                    "
-                    :aria-label="ADMIN_ITEM.label"
-                    :title="ADMIN_ITEM.label"
-                    :aria-current="ADMIN_ITEM.match(route.path) ? 'page' : undefined"
-                >
-                    <i :class="ADMIN_ITEM.icon" class="text-sm"></i>
-                </router-link>
-                <router-link
-                    :to="{ name: 'profile' }"
-                    class="pressable text-body flex items-center gap-2.5 rounded-full py-1 pr-3.5 pl-1 font-medium no-underline"
-                    :class="
-                        route.name === 'profile'
-                            ? 'bg-surface-850 text-fg'
-                            : 'text-muted hover:bg-surface-900 hover:text-fg'
-                    "
-                >
-                    <UserAvatar
-                        :profilePictureUrl="currentUser?.profilePictureUrl"
-                        :username="currentUser?.username"
-                        class="size-7!"
-                    />
-                    <span>{{ currentUser?.username }}</span>
-                </router-link>
+            <div class="ml-auto flex items-center gap-2">
+                <template v-if="isAuthenticated">
+                    <button
+                        v-if="isImpersonating"
+                        type="button"
+                        class="pressable text-meta flex items-center gap-2 rounded-full border border-rose-400/30 bg-rose-400/10 px-3 py-1.5 font-medium text-rose-300 hover:bg-rose-400/15"
+                        @click="stopImpersonating"
+                    >
+                        <i class="pi pi-eye text-xs"></i>
+                        Viewing as {{ currentUser?.username }}
+                        <span class="text-rose-200 underline underline-offset-2">Exit</span>
+                    </button>
+                    <router-link
+                        v-if="currentUser?.isAdmin"
+                        :to="{ name: ADMIN_ITEM.name }"
+                        class="pressable flex size-9 items-center justify-center rounded-full no-underline"
+                        :class="
+                            ADMIN_ITEM.match(route.path)
+                                ? 'bg-surface-850 text-fg'
+                                : 'text-muted hover:bg-surface-900 hover:text-fg'
+                        "
+                        :aria-label="ADMIN_ITEM.label"
+                        :title="ADMIN_ITEM.label"
+                        :aria-current="ADMIN_ITEM.match(route.path) ? 'page' : undefined"
+                    >
+                        <i :class="ADMIN_ITEM.icon" class="text-sm"></i>
+                    </router-link>
+                    <router-link
+                        :to="{ name: 'profile' }"
+                        class="pressable text-body flex items-center gap-2.5 rounded-full py-1 pr-3.5 pl-1 font-medium no-underline"
+                        :class="
+                            route.name === 'profile'
+                                ? 'bg-surface-850 text-fg'
+                                : 'text-muted hover:bg-surface-900 hover:text-fg'
+                        "
+                    >
+                        <UserAvatar
+                            :profilePictureUrl="currentUser?.profilePictureUrl"
+                            :username="currentUser?.username"
+                            class="size-7!"
+                        />
+                        <span>{{ currentUser?.username }}</span>
+                    </router-link>
+                </template>
+                <AppSwitcher current="calendar" />
             </div>
         </div>
     </header>
