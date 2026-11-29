@@ -37,7 +37,7 @@ onBackgroundMessage(messaging, async (payload) => {
     const notificationTitle = payload.notification?.title || payload.data?.title || 'New Message';
     const notificationOptions: NotificationOptions = {
         body: payload.notification?.body || payload.data?.body,
-        icon: '/icon.png',
+        icon: '/icons/icon-192.png',
         data: payload.data
     };
 

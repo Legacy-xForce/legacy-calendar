@@ -89,41 +89,29 @@ export default defineConfig({
                 name: 'Legacy Calendar',
                 short_name: 'Legacy Calendar',
                 description: "Legacy's calendar",
-                theme_color: '#000000',
-                background_color: '#000000',
+                theme_color: '#0b0c10',
+                background_color: '#0b0c10',
                 display: 'standalone',
                 start_url: '/',
                 id: '/',
                 orientation: 'portrait',
-                // Launchers mask maskable icons to a squircle/circle, so their
-                // artwork keeps the wordmarks inside the 80% safe zone.
+                // The maskable entry stays separate from the "any" entries:
+                // launchers crop it to a squircle/circle.
                 icons: [
                     {
-                        src: 'icon.svg',
-                        sizes: 'any',
-                        type: 'image/svg+xml',
-                        purpose: 'any'
-                    },
-                    {
-                        src: 'icon-192.png',
+                        src: '/icons/icon-192.png',
                         sizes: '192x192',
                         type: 'image/png',
                         purpose: 'any'
                     },
                     {
-                        src: 'icon.png',
+                        src: '/icons/icon-512.png',
                         sizes: '512x512',
                         type: 'image/png',
                         purpose: 'any'
                     },
                     {
-                        src: 'icon-maskable-192.png',
-                        sizes: '192x192',
-                        type: 'image/png',
-                        purpose: 'maskable'
-                    },
-                    {
-                        src: 'icon-maskable-512.png',
+                        src: '/icons/icon-maskable-512.png',
                         sizes: '512x512',
                         type: 'image/png',
                         purpose: 'maskable'
