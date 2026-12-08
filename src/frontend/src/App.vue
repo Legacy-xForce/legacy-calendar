@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { router } from './router/router';
 import Header from './components/Header.vue';
@@ -12,12 +12,21 @@ import { notificationStorage } from './services/notificationStorage';
 import { createLogger } from './services/logger';
 import { isKnownNotificationCode, resolveNotificationRoute, shouldSuppressNotification } from './utils/notifications';
 import { useSheetGestures } from './composables/useSheetGestures';
+import { useSmoothScroll } from './composables/useSmoothScroll';
 
 useSheetGestures();
 
 const route = useRoute();
 const sessionStore = useSessionStore();
 const logger = createLogger('App');
+
+const lenis = useSmoothScroll();
+
+// Drop any in-flight smoothing when the route changes so it doesn't chase the old page's position.
+watch(
+    () => route.fullPath,
+    () => lenis.value?.reset()
+);
 // Wait for the first route to resolve so standalone pages don't flash the app chrome
 const showHeader = computed(() => route.matched.length > 0 && !route.meta.bare);
 

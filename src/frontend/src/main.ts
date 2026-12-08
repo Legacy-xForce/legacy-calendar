@@ -1,4 +1,5 @@
 import { createApp } from 'vue';
+import 'lenis/dist/lenis.css';
 import './style.css';
 import App from './App.vue';
 import { router } from './router/router';
