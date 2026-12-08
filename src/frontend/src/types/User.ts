@@ -11,17 +11,17 @@ export interface UpdateUserDto {
 }
 
 export interface UpdatePaymentInfoDto {
-    paypalLink?: string;
+    paypalUsername?: string;
     ibanNumber?: string;
     ibanAccountHolder?: string;
-    revolutLink?: string;
+    revolutUsername?: string;
 }
 
 export interface PaymentInfo {
-    paypalLink?: string | null;
+    paypalUsername?: string | null;
     ibanNumber?: string | null;
     ibanAccountHolder?: string | null;
-    revolutLink?: string | null;
+    revolutUsername?: string | null;
 }
 
 export interface User extends PaymentInfo {

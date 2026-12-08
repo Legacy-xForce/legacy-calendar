@@ -615,10 +615,10 @@ export interface components {
         };
         UpdatePaymentInfoDto: {
             /**
-             * @description PayPal link for receiving payments (empty string clears it)
-             * @example https://paypal.me/johndoe
+             * @description PayPal.Me username for receiving payments (empty string clears it)
+             * @example johndoe
              */
-            paypalLink?: string;
+            paypalUsername?: string;
             /**
              * @description IBAN for bank transfers (empty string clears it)
              * @example IT60X0542811101000000123456
@@ -630,10 +630,10 @@ export interface components {
              */
             ibanAccountHolder?: string;
             /**
-             * @description Revolut link/username for receiving payments (empty string clears it)
-             * @example https://revolut.me/johndoe
+             * @description Revolut.Me username for receiving payments (empty string clears it)
+             * @example johndoe
              */
-            revolutLink?: string;
+            revolutUsername?: string;
         };
         UpdateUserDto: {
             /**
@@ -819,10 +819,10 @@ export interface components {
              */
             isGuest: boolean;
             /**
-             * @description PayPal link for receiving payments
-             * @example https://paypal.me/johndoe
+             * @description PayPal.Me username for receiving payments
+             * @example johndoe
              */
-            paypalLink?: string | null;
+            paypalUsername?: string | null;
             /**
              * @description IBAN for bank transfers
              * @example IT60X0542811101000000123456
@@ -834,10 +834,10 @@ export interface components {
              */
             ibanAccountHolder?: string | null;
             /**
-             * @description Revolut link/username for receiving payments
-             * @example https://revolut.me/johndoe
+             * @description Revolut.Me username for receiving payments
+             * @example johndoe
              */
-            revolutLink?: string | null;
+            revolutUsername?: string | null;
         };
         UserDto: {
             /**
@@ -866,10 +866,10 @@ export interface components {
              */
             isGuest: boolean;
             /**
-             * @description PayPal link for receiving payments
-             * @example https://paypal.me/johndoe
+             * @description PayPal.Me username for receiving payments
+             * @example johndoe
              */
-            paypalLink?: string | null;
+            paypalUsername?: string | null;
             /**
              * @description IBAN for bank transfers
              * @example IT60X0542811101000000123456
@@ -881,10 +881,10 @@ export interface components {
              */
             ibanAccountHolder?: string | null;
             /**
-             * @description Revolut link/username for receiving payments
-             * @example https://revolut.me/johndoe
+             * @description Revolut.Me username for receiving payments
+             * @example johndoe
              */
-            revolutLink?: string | null;
+            revolutUsername?: string | null;
         };
         EventParticipantDto: {
             /**
@@ -913,10 +913,10 @@ export interface components {
              */
             isGuest: boolean;
             /**
-             * @description PayPal link for receiving payments
-             * @example https://paypal.me/johndoe
+             * @description PayPal.Me username for receiving payments
+             * @example johndoe
              */
-            paypalLink?: string | null;
+            paypalUsername?: string | null;
             /**
              * @description IBAN for bank transfers
              * @example IT60X0542811101000000123456
@@ -928,10 +928,10 @@ export interface components {
              */
             ibanAccountHolder?: string | null;
             /**
-             * @description Revolut link/username for receiving payments
-             * @example https://revolut.me/johndoe
+             * @description Revolut.Me username for receiving payments
+             * @example johndoe
              */
-            revolutLink?: string | null;
+            revolutUsername?: string | null;
             /**
              * @description Status of the invitation
              * @example PENDING

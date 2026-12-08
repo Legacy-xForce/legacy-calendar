@@ -333,7 +333,7 @@ describe('API tokens', () => {
 
             const updatePayment = await http(app, 'PATCH', '/users/me/payment-info', {
                 apiToken: token.token,
-                body: { paypalLink: 'https://paypal.me/should-not-happen' }
+                body: { paypalUsername: 'should-not-happen' }
             });
             expect(updatePayment.status).toBe(403);
 
@@ -369,12 +369,13 @@ describe('API tokens', () => {
             expect(updateEvent.status).toBe(200);
             expect(updateEvent.body.title).toBe('Updated by token');
 
-            const payment = await http<{ paypalLink: string }>(app, 'PATCH', '/users/me/payment-info', {
+            const payment = await http<{ paypalUsername: string }>(app, 'PATCH', '/users/me/payment-info', {
                 apiToken: token.token,
-                body: { paypalLink: 'https://paypal.me/writer' }
+                // A pasted profile URL is reduced to the handle.
+                body: { paypalUsername: 'https://paypal.me/writer' }
             });
             expect(payment.status).toBe(200);
-            expect(payment.body.paypalLink).toBe('https://paypal.me/writer');
+            expect(payment.body.paypalUsername).toBe('writer');
 
             const group = await http<{ id: number }>(app, 'POST', '/user-groups', {
                 apiToken: token.token,

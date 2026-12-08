@@ -1851,10 +1851,10 @@
       "UpdatePaymentInfoDto": {
         "type": "object",
         "properties": {
-          "paypalLink": {
+          "paypalUsername": {
             "type": "string",
-            "example": "https://paypal.me/johndoe",
-            "description": "PayPal link for receiving payments (empty string clears it)"
+            "example": "johndoe",
+            "description": "PayPal.Me username for receiving payments (empty string clears it)"
           },
           "ibanNumber": {
             "type": "string",
@@ -1866,10 +1866,10 @@
             "example": "John Doe",
             "description": "Account holder name for bank transfers (empty string clears it)"
           },
-          "revolutLink": {
+          "revolutUsername": {
             "type": "string",
-            "example": "https://revolut.me/johndoe",
-            "description": "Revolut link/username for receiving payments (empty string clears it)"
+            "example": "johndoe",
+            "description": "Revolut.Me username for receiving payments (empty string clears it)"
           }
         }
       },
@@ -2105,11 +2105,11 @@
             "example": false,
             "description": "Whether this is a temporary guest account created via a magic-link invite"
           },
-          "paypalLink": {
+          "paypalUsername": {
             "type": "string",
             "nullable": true,
-            "example": "https://paypal.me/johndoe",
-            "description": "PayPal link for receiving payments"
+            "example": "johndoe",
+            "description": "PayPal.Me username for receiving payments"
           },
           "ibanNumber": {
             "type": "string",
@@ -2123,11 +2123,11 @@
             "example": "John Doe",
             "description": "Account holder name for bank transfers"
           },
-          "revolutLink": {
+          "revolutUsername": {
             "type": "string",
             "nullable": true,
-            "example": "https://revolut.me/johndoe",
-            "description": "Revolut link/username for receiving payments"
+            "example": "johndoe",
+            "description": "Revolut.Me username for receiving payments"
           }
         },
         "required": [
@@ -2167,11 +2167,11 @@
             "example": false,
             "description": "Whether this is a temporary guest account created via a magic-link invite"
           },
-          "paypalLink": {
+          "paypalUsername": {
             "type": "string",
             "nullable": true,
-            "example": "https://paypal.me/johndoe",
-            "description": "PayPal link for receiving payments"
+            "example": "johndoe",
+            "description": "PayPal.Me username for receiving payments"
           },
           "ibanNumber": {
             "type": "string",
@@ -2185,11 +2185,11 @@
             "example": "John Doe",
             "description": "Account holder name for bank transfers"
           },
-          "revolutLink": {
+          "revolutUsername": {
             "type": "string",
             "nullable": true,
-            "example": "https://revolut.me/johndoe",
-            "description": "Revolut link/username for receiving payments"
+            "example": "johndoe",
+            "description": "Revolut.Me username for receiving payments"
           }
         },
         "required": [
@@ -2229,11 +2229,11 @@
             "example": false,
             "description": "Whether this is a temporary guest account created via a magic-link invite"
           },
-          "paypalLink": {
+          "paypalUsername": {
             "type": "string",
             "nullable": true,
-            "example": "https://paypal.me/johndoe",
-            "description": "PayPal link for receiving payments"
+            "example": "johndoe",
+            "description": "PayPal.Me username for receiving payments"
           },
           "ibanNumber": {
             "type": "string",
@@ -2247,11 +2247,11 @@
             "example": "John Doe",
             "description": "Account holder name for bank transfers"
           },
-          "revolutLink": {
+          "revolutUsername": {
             "type": "string",
             "nullable": true,
-            "example": "https://revolut.me/johndoe",
-            "description": "Revolut link/username for receiving payments"
+            "example": "johndoe",
+            "description": "Revolut.Me username for receiving payments"
           },
           "status": {
             "type": "string",

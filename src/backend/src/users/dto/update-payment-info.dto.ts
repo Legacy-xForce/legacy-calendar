@@ -1,18 +1,29 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsIBAN, IsString, IsUrl, Length, ValidateIf } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { IsIBAN, IsString, Length, Matches, ValidateIf } from 'class-validator';
+import { normalizePaymentUsername } from '../payment-username.util.js';
+
+const USERNAME_PATTERN = /^[A-Za-z0-9._-]+$/;
 
 // Empty string is accepted as an explicit "clear this field" signal from the
 // profile form, so validation is skipped for it rather than rejected.
 export class UpdatePaymentInfoDto {
     @ApiProperty({
         type: String,
-        example: 'https://paypal.me/johndoe',
-        description: 'PayPal link for receiving payments (empty string clears it)',
+        example: 'johndoe',
+        description: 'PayPal.Me username for receiving payments (empty string clears it)',
         required: false
     })
+    @Transform(({ value }: { value: unknown }) =>
+        typeof value === 'string' ? normalizePaymentUsername(value, 'paypal') : value
+    )
     @ValidateIf((_, value) => value !== undefined && value !== '')
-    @IsUrl({}, { message: 'PayPal link must be a valid URL' })
-    paypalLink?: string;
+    @IsString()
+    @Length(1, 50)
+    @Matches(USERNAME_PATTERN, {
+        message: 'PayPal username may only contain letters, numbers, dots, underscores and hyphens'
+    })
+    paypalUsername?: string;
 
     @ApiProperty({
         type: String,
@@ -37,11 +48,18 @@ export class UpdatePaymentInfoDto {
 
     @ApiProperty({
         type: String,
-        example: 'https://revolut.me/johndoe',
-        description: 'Revolut link/username for receiving payments (empty string clears it)',
+        example: 'johndoe',
+        description: 'Revolut.Me username for receiving payments (empty string clears it)',
         required: false
     })
+    @Transform(({ value }: { value: unknown }) =>
+        typeof value === 'string' ? normalizePaymentUsername(value, 'revolut') : value
+    )
     @ValidateIf((_, value) => value !== undefined && value !== '')
-    @IsUrl({}, { message: 'Revolut link must be a valid URL' })
-    revolutLink?: string;
+    @IsString()
+    @Length(1, 50)
+    @Matches(USERNAME_PATTERN, {
+        message: 'Revolut username may only contain letters, numbers, dots, underscores and hyphens'
+    })
+    revolutUsername?: string;
 }

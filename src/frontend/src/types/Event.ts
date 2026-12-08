@@ -53,7 +53,9 @@ export interface FeatureSelectionResult {
 }
 
 export type EventPersonSummary = Pick<ApiUser, 'id' | 'username'> &
-    Partial<Pick<ApiUser, 'profilePictureUrl' | 'paypalLink' | 'ibanNumber' | 'ibanAccountHolder' | 'revolutLink'>>;
+    Partial<
+        Pick<ApiUser, 'profilePictureUrl' | 'paypalUsername' | 'ibanNumber' | 'ibanAccountHolder' | 'revolutUsername'>
+    >;
 
 export type EventParticipant = EventPersonSummary &
     Omit<ApiParticipant, keyof EventPersonSummary | 'driver' | 'driverReturn'> & {

@@ -5,8 +5,8 @@ import { FeatureDto } from '../../features/dto/feature.dto.js';
 import { AddressDetailsDto } from './address-details.dto.js';
 
 /**
- * The host view of a user. The payment fields (`paypalLink`, `ibanNumber`,
- * `ibanAccountHolder`, `revolutLink`) are inherited from {@link UserDto}.
+ * The host view of a user. The payment fields (`paypalUsername`, `ibanNumber`,
+ * `ibanAccountHolder`, `revolutUsername`) are inherited from {@link UserDto}.
  */
 export class EventHostDto extends UserDto {}
 

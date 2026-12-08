@@ -19,10 +19,10 @@ model User {
   fcmTokens                     FcmToken[]
   chatMutes                     ChatMute[]
   isAdmin                       Boolean         @default(false)
-  paypalLink                    String?
+  paypalUsername                String?
   ibanNumber                    String?
   ibanAccountHolder             String?
-  revolutLink                   String?
+  revolutUsername               String?
   chatMessages                  ChatMessage[]
   chatReactions                 ChatReaction[]
   auditLogEntriesAsActor        AuditLogEntry[] @relation("AuditLogActor")

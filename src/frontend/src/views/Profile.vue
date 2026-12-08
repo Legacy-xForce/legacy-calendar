@@ -25,6 +25,7 @@ import type { UserGroup } from '../types/UserGroup';
 import type { ApiToken, ApiTokenScope } from '../types/ApiToken';
 import type { CalendarFeedToken } from '../types/CalendarFeed';
 import { formatIban, getItalianBankName, isValidIban, normalizeIban } from '../utils/iban';
+import { normalizePaymentUsername } from '../utils/paymentLinks';
 
 const sessionStore = useSessionStore();
 const toast = useToast();
@@ -66,8 +67,8 @@ const { groups: userGroups, loading: groupsLoading } = storeToRefs(userGroupsSto
 // ---------- Payment details: shown on events you host so people know where to send their share ----------
 
 const showPaymentForm = ref(false);
-const paypalLink = ref('');
-const revolutLink = ref('');
+const paypalUsername = ref('');
+const revolutUsername = ref('');
 const ibanNumber = ref('');
 const ibanAccountHolder = ref('');
 const paymentSaving = ref(false);
@@ -81,8 +82,8 @@ watch(
     currentUser,
     (user) => {
         if (!user) return;
-        paypalLink.value = user.paypalLink ?? '';
-        revolutLink.value = user.revolutLink ?? '';
+        paypalUsername.value = user.paypalUsername ?? '';
+        revolutUsername.value = user.revolutUsername ?? '';
         ibanNumber.value = user.ibanNumber ?? '';
         ibanAccountHolder.value = user.ibanAccountHolder ?? '';
     },
@@ -91,14 +92,13 @@ watch(
 
 const paymentSummary = computed(() => {
     const user = currentUser.value;
-    const methods = [user?.paypalLink && 'PayPal', user?.revolutLink && 'Revolut', user?.ibanNumber && 'IBAN'].filter(
-        Boolean
-    );
+    const methods = [
+        user?.paypalUsername && 'PayPal',
+        user?.revolutUsername && 'Revolut',
+        user?.ibanNumber && 'IBAN'
+    ].filter(Boolean);
     return methods.length ? methods.join(' · ') : 'Not set';
 });
-
-/** Only the bare domain/path is stored; links are made absolute when shown. */
-const normalizeLink = (value: string) => value.trim().replace(/^https?:\/\//i, '');
 
 const handleIbanBlur = () => {
     ibanTouched.value = true;
@@ -114,10 +114,10 @@ const handlePaymentInfoSave = async () => {
     paymentSaving.value = true;
     try {
         const response = await api.updateMyPaymentInfo({
-            paypalLink: normalizeLink(paypalLink.value),
+            paypalUsername: normalizePaymentUsername(paypalUsername.value, 'paypal'),
             ibanNumber: normalizeIban(ibanNumber.value),
             ibanAccountHolder: ibanAccountHolder.value.trim(),
-            revolutLink: normalizeLink(revolutLink.value)
+            revolutUsername: normalizePaymentUsername(revolutUsername.value, 'revolut')
         });
         await sessionStore.updateProfile(response.data);
         toast.add({ severity: 'success', summary: 'Payment details saved', life: 2500 });
@@ -622,24 +622,24 @@ const handleClearCache = () => {
                     @submit.prevent="handlePaymentInfoSave"
                 >
                     <div class="flex flex-col gap-1.5">
-                        <label for="paypal-link" class="text-meta text-muted font-medium">PayPal link</label>
+                        <label for="paypal-username" class="text-meta text-muted font-medium">PayPal username</label>
                         <InputText
-                            id="paypal-link"
-                            v-model="paypalLink"
-                            placeholder="paypal.me/yourname"
-                            inputmode="url"
+                            id="paypal-username"
+                            v-model="paypalUsername"
+                            placeholder="yourname"
                             autocapitalize="none"
+                            spellcheck="false"
                             fluid
                         />
                     </div>
                     <div class="flex flex-col gap-1.5">
-                        <label for="revolut-link" class="text-meta text-muted font-medium">Revolut link</label>
+                        <label for="revolut-username" class="text-meta text-muted font-medium">Revolut username</label>
                         <InputText
-                            id="revolut-link"
-                            v-model="revolutLink"
-                            placeholder="revolut.me/yourname"
-                            inputmode="url"
+                            id="revolut-username"
+                            v-model="revolutUsername"
+                            placeholder="yourname"
                             autocapitalize="none"
+                            spellcheck="false"
                             fluid
                         />
                     </div>

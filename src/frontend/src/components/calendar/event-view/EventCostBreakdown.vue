@@ -8,6 +8,7 @@ import type { Event, EventPersonSummary } from '../../../types/Event';
 import { formatCurrency } from '../../../utils/format';
 import { copyText } from '../../../utils/clipboard';
 import { formatIban, getItalianBankName, normalizeIban } from '../../../utils/iban';
+import { buildPaypalMeUrl, buildRevolutMeUrl } from '../../../utils/paymentLinks';
 import { injectEventView } from '../../../composables/useEventView';
 
 defineProps<{
@@ -33,7 +34,7 @@ const {
 const toast = useToast();
 
 const hostsWithPaymentInfo = computed(() =>
-    allEventHosts.value.filter((host) => host.paypalLink || host.ibanNumber || host.revolutLink)
+    allEventHosts.value.filter((host) => host.paypalUsername || host.ibanNumber || host.revolutUsername)
 );
 
 const copyIban = async (iban: string) => {
@@ -132,12 +133,19 @@ const isGoing = computed(() => userParticipantStatus.value === 'ACCEPTED');
                     />
                     <span class="text-body text-fg font-medium">{{ host.username }}</span>
                 </div>
-                <PaymentLinkRow v-if="host.paypalLink" icon="pi pi-paypal" label="PayPal" :href="host.paypalLink" />
                 <PaymentLinkRow
-                    v-if="host.revolutLink"
+                    v-if="host.paypalUsername"
+                    icon="pi pi-paypal"
+                    label="PayPal"
+                    :username="host.paypalUsername"
+                    :href="buildPaypalMeUrl(host.paypalUsername, userTotalShare)"
+                />
+                <PaymentLinkRow
+                    v-if="host.revolutUsername"
                     icon="pi pi-money-bill"
                     label="Revolut"
-                    :href="host.revolutLink"
+                    :username="host.revolutUsername"
+                    :href="buildRevolutMeUrl(host.revolutUsername, userTotalShare)"
                 />
                 <div v-if="host.ibanNumber" class="flex items-center gap-3.5 px-4 py-3">
                     <BankLogo

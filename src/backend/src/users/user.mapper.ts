@@ -6,10 +6,10 @@ export type MappableUser = {
     username: string;
     isAdmin: boolean;
     authId: string | null;
-    paypalLink?: string | null;
+    paypalUsername?: string | null;
     ibanNumber?: string | null;
     ibanAccountHolder?: string | null;
-    revolutLink?: string | null;
+    revolutUsername?: string | null;
 };
 
 /** Public shape of a registered user. */
@@ -23,10 +23,10 @@ export function mapUserToDto(user: MappableUser, options: { includePaymentInfo?:
     };
 
     if (options.includePaymentInfo) {
-        dto.paypalLink = user.paypalLink;
+        dto.paypalUsername = user.paypalUsername;
         dto.ibanNumber = user.ibanNumber;
         dto.ibanAccountHolder = user.ibanAccountHolder;
-        dto.revolutLink = user.revolutLink;
+        dto.revolutUsername = user.revolutUsername;
     }
 
     return dto;

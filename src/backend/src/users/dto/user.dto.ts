@@ -28,11 +28,11 @@ export class UserDto {
     @ApiProperty({
         type: String,
         nullable: true,
-        example: 'https://paypal.me/johndoe',
-        description: 'PayPal link for receiving payments',
+        example: 'johndoe',
+        description: 'PayPal.Me username for receiving payments',
         required: false
     })
-    paypalLink?: string | null;
+    paypalUsername?: string | null;
 
     @ApiProperty({
         type: String,
@@ -55,9 +55,9 @@ export class UserDto {
     @ApiProperty({
         type: String,
         nullable: true,
-        example: 'https://revolut.me/johndoe',
-        description: 'Revolut link/username for receiving payments',
+        example: 'johndoe',
+        description: 'Revolut.Me username for receiving payments',
         required: false
     })
-    revolutLink?: string | null;
+    revolutUsername?: string | null;
 }

@@ -115,17 +115,17 @@ export class UsersService {
         const toNullable = (value: string | undefined) => (value === '' ? null : value);
         try {
             const user = await this.usersRepo.update(id, {
-                ...(dto.paypalLink !== undefined && { paypalLink: toNullable(dto.paypalLink) }),
+                ...(dto.paypalUsername !== undefined && { paypalUsername: toNullable(dto.paypalUsername) }),
                 ...(dto.ibanNumber !== undefined && { ibanNumber: toNullable(dto.ibanNumber) }),
                 ...(dto.ibanAccountHolder !== undefined && { ibanAccountHolder: toNullable(dto.ibanAccountHolder) }),
-                ...(dto.revolutLink !== undefined && { revolutLink: toNullable(dto.revolutLink) })
+                ...(dto.revolutUsername !== undefined && { revolutUsername: toNullable(dto.revolutUsername) })
             });
             this.logger.info('User payment info updated', { userId: id });
             return {
-                paypalLink: user.paypalLink,
+                paypalUsername: user.paypalUsername,
                 ibanNumber: user.ibanNumber,
                 ibanAccountHolder: user.ibanAccountHolder,
-                revolutLink: user.revolutLink
+                revolutUsername: user.revolutUsername
             };
         } catch (error) {
             this.handleUserWriteError(error, id);

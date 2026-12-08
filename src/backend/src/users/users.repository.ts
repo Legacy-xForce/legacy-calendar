@@ -7,15 +7,15 @@ export const USER_SELECT = {
     username: true,
     isAdmin: true,
     authId: true,
-    paypalLink: true,
+    paypalUsername: true,
     ibanNumber: true,
     ibanAccountHolder: true,
-    revolutLink: true
+    revolutUsername: true
 } satisfies Prisma.UserSelect;
 
 export type UserRecord = Pick<
     UserModel,
-    'id' | 'username' | 'isAdmin' | 'authId' | 'paypalLink' | 'ibanNumber' | 'ibanAccountHolder' | 'revolutLink'
+    'id' | 'username' | 'isAdmin' | 'authId' | 'paypalUsername' | 'ibanNumber' | 'ibanAccountHolder' | 'revolutUsername'
 >;
 
 @Injectable()

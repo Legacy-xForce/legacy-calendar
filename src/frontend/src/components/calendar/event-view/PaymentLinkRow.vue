@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { formatDisplayUrl, toAbsoluteUrl } from '../../../utils/url';
+import { toAbsoluteUrl } from '../../../utils/url';
 
 /** One external payment destination (PayPal, Revolut, …) in the costs card. */
 defineProps<{
     icon: string;
     label: string;
+    username: string;
     href: string;
 }>();
 </script>
@@ -21,7 +22,7 @@ defineProps<{
         </span>
         <span class="min-w-0 flex-1">
             <span class="text-body block font-medium">{{ label }}</span>
-            <span class="text-meta text-muted block truncate">{{ formatDisplayUrl(href) }}</span>
+            <span class="text-meta text-muted block truncate">{{ username }}</span>
         </span>
         <i class="pi pi-external-link text-subtle text-xs"></i>
     </a>

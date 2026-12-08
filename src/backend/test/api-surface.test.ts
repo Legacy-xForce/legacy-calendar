@@ -419,31 +419,38 @@ describe('API surface through personal tokens', () => {
     });
 
     test('manages user payment details and admin-only user operations', async () => {
-        const payment = await http<{ paypalLink: string; ibanAccountHolder: string }>(
+        const payment = await http<{ paypalUsername: string; ibanAccountHolder: string }>(
             app,
             'PATCH',
             '/users/me/payment-info',
             {
                 apiToken: hostWrite,
                 body: {
-                    paypalLink: 'https://paypal.me/tokenhost',
+                    // A pasted profile URL is reduced to the handle.
+                    paypalUsername: 'https://paypal.me/tokenhost',
                     ibanAccountHolder: 'Token Host'
                 }
             }
         );
         expect(payment.status).toBe(200);
-        expect(payment.body.paypalLink).toBe('https://paypal.me/tokenhost');
+        expect(payment.body.paypalUsername).toBe('tokenhost');
         expect(payment.body.ibanAccountHolder).toBe('Token Host');
+
+        const wrongProvider = await http(app, 'PATCH', '/users/me/payment-info', {
+            apiToken: hostWrite,
+            body: { paypalUsername: 'https://revolut.me/tokenhost' }
+        });
+        expect(wrongProvider.status).toBe(400);
 
         const own = await http<Record<string, unknown>>(app, 'GET', `/users/${host.id}`, { apiToken: hostRead });
         expect(own.status).toBe(200);
-        expect(own.body.paypalLink).toBe('https://paypal.me/tokenhost');
+        expect(own.body.paypalUsername).toBe('tokenhost');
 
         const publicView = await http<Record<string, unknown>>(app, 'GET', `/users/${host.id}`, {
             apiToken: outsiderWrite
         });
         expect(publicView.status).toBe(200);
-        expect(publicView.body).not.toHaveProperty('paypalLink');
+        expect(publicView.body).not.toHaveProperty('paypalUsername');
         expect(publicView.body).not.toHaveProperty('ibanAccountHolder');
 
         const list = await http<Array<{ id: number; username: string }>>(app, 'GET', '/users', {
