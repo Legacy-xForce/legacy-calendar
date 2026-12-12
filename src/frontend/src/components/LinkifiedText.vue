@@ -45,7 +45,7 @@ const parts = computed(() => {
                 :href="part.value"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-accent break-all underline decoration-emerald-400/40 underline-offset-2 hover:decoration-emerald-400"
+                class="text-accent decoration-accent/40 hover:decoration-accent break-all underline underline-offset-2"
                 @click.stop
                 >{{ part.label }}</a
             >
