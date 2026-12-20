@@ -21,10 +21,30 @@ function readLayout(): MobileCalendarLayout {
     }
 }
 
+const SMOOTH_SCROLL_KEY = 'pref_smooth_scroll';
+
+// On unless the user switched it off.
+function readSmoothScroll(): boolean {
+    try {
+        return localStorage.getItem(SMOOTH_SCROLL_KEY) !== 'off';
+    } catch {
+        return true;
+    }
+}
+
 /** UI preferences kept on this device only. */
 export const usePreferencesStore = defineStore('preferences', () => {
     const mobileCalendarLayout = ref<MobileCalendarLayout>(readLayout());
     const theme = ref<ThemeId>(getStoredTheme());
+    const smoothScroll = ref(readSmoothScroll());
+
+    watch(smoothScroll, (enabled) => {
+        try {
+            localStorage.setItem(SMOOTH_SCROLL_KEY, enabled ? 'on' : 'off');
+        } catch {
+            // Storage can be unavailable; the choice still applies this session.
+        }
+    });
 
     watch(mobileCalendarLayout, (layout) => {
         try {
@@ -46,6 +66,7 @@ export const usePreferencesStore = defineStore('preferences', () => {
         mobileCalendarLayout,
         toggleMobileCalendarLayout,
         theme,
+        smoothScroll,
         setTheme
     };
 });

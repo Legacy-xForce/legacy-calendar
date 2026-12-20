@@ -33,7 +33,7 @@ const confirm = useConfirm();
 const logger = createLogger('ProfileView');
 
 const preferencesStore = usePreferencesStore();
-const { mobileCalendarLayout, theme } = storeToRefs(preferencesStore);
+const { mobileCalendarLayout, theme, smoothScroll } = storeToRefs(preferencesStore);
 const { setTheme } = preferencesStore;
 const themes = THEMES;
 
@@ -587,6 +587,25 @@ const handleClearCache = () => {
                 </template>
             </SelectButton>
             <p class="text-meta text-muted m-0">{{ calendarLayoutHint }}</p>
+        </section>
+
+        <section class="flex flex-col gap-2">
+            <div>
+                <h2 class="eyebrow m-0">Scrolling</h2>
+                <p class="text-meta text-subtle m-0 mt-1">Saved on this device only.</p>
+            </div>
+            <div class="border-line bg-raised overflow-hidden rounded-2xl border">
+                <label
+                    for="pref-smooth-scroll"
+                    class="flex cursor-pointer items-center justify-between gap-4 px-4 py-3"
+                >
+                    <span class="min-w-0">
+                        <span class="text-body text-fg block font-medium">Smooth scrolling</span>
+                        <span class="text-meta text-muted block">Eased mouse-wheel scrolling on desktop</span>
+                    </span>
+                    <ToggleSwitch inputId="pref-smooth-scroll" v-model="smoothScroll" />
+                </label>
+            </div>
         </section>
 
         <section class="flex flex-col gap-2">
