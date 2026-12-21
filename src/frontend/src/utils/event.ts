@@ -1,9 +1,9 @@
-import { isToday } from 'date-fns';
+import { isSameDay } from 'date-fns';
 import type { Event, EventFeatureDraft, EventParticipant, FeatureId, ParticipantStatus } from '../types/Event';
 
 /** Next full hour strictly after `now`, or 20:00 on a different day. */
 export function defaultEventStart(date: Date, now = new Date()): Date {
-    if (isToday(date)) {
+    if (isSameDay(date, now)) {
         return new Date((Math.floor(now.getTime() / 3_600_000) + 1) * 3_600_000);
     }
 
