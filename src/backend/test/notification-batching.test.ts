@@ -3,25 +3,26 @@ import type { PrismaService } from '../src/prisma/prisma.service.js';
 
 const batches: string[][] = [];
 
-await mock.module('firebase-admin', () => ({
-    default: {
-        messaging: () => ({
-            sendEachForMulticast: ({ tokens }: { tokens: string[] }) => {
-                // Mirrors firebase-admin's FCM_MAX_BATCH_SIZE validation.
-                if (tokens.length > 500) {
-                    return Promise.reject(new Error('The total number of tokens and fids must not exceed 500.'));
-                }
-                batches.push(tokens);
-                return Promise.resolve({
-                    successCount: tokens.length,
-                    failureCount: 0,
-                    responses: tokens.map(() => ({}))
-                });
+await mock.module('firebase-admin/app', () => ({
+    initializeApp: () => {},
+    cert: () => ({})
+}));
+
+await mock.module('firebase-admin/messaging', () => ({
+    getMessaging: () => ({
+        sendEachForMulticast: ({ tokens }: { tokens: string[] }) => {
+            // Mirrors firebase-admin's FCM_MAX_BATCH_SIZE validation.
+            if (tokens.length > 500) {
+                return Promise.reject(new Error('The total number of tokens and fids must not exceed 500.'));
             }
-        }),
-        initializeApp: () => {},
-        credential: { cert: () => ({}) }
-    }
+            batches.push(tokens);
+            return Promise.resolve({
+                successCount: tokens.length,
+                failureCount: 0,
+                responses: tokens.map(() => ({}))
+            });
+        }
+    })
 }));
 
 const { NotificationsService } = await import('../src/notifications/notifications.service.js');
