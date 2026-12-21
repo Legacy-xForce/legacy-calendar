@@ -17,8 +17,12 @@ export class ImpersonateInterceptor implements NestInterceptor {
     constructor(@Inject(UsersService) private readonly usersService: UsersService) {}
 
     async intercept(context: ExecutionContext, next: CallHandler): Promise<Observable<any>> {
-        const request = context.switchToHttp().getRequest<RequestWithUser>();
-        const impersonateUserId = request.headers['x-impersonate'];
+        const request = context
+            .switchToHttp()
+            .getRequest<RequestWithUser & { handshake?: { headers?: RequestWithUser['headers'] } }>();
+        // WebSocket requests expose handshake headers instead of `headers`.
+        const headers = request?.headers ?? request?.handshake?.headers ?? {};
+        const impersonateUserId = headers['x-impersonate'];
 
         // Only admins can impersonate
         if (impersonateUserId) {

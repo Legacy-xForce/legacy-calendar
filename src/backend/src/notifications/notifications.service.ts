@@ -1,5 +1,6 @@
 import { Injectable, OnModuleInit, Inject, NotFoundException, ForbiddenException } from '@nestjs/common';
-import admin from 'firebase-admin';
+import { cert, initializeApp } from 'firebase-admin/app';
+import { getMessaging } from 'firebase-admin/messaging';
 import { PrismaService } from '../prisma/prisma.service.js';
 import * as path from 'path';
 import { AppLogger } from '../logging/app-logger.js';
@@ -31,8 +32,8 @@ export class NotificationsService implements OnModuleInit {
 
         if (await Bun.file(firebaseConfigPath).exists()) {
             try {
-                admin.initializeApp({
-                    credential: admin.credential.cert(firebaseConfigPath)
+                initializeApp({
+                    credential: cert(firebaseConfigPath)
                 });
                 this.initialized = true;
                 this.logger.info('Firebase Admin initialized successfully using firebase.json');
@@ -83,7 +84,7 @@ export class NotificationsService implements OnModuleInit {
         }
 
         try {
-            await admin.messaging().send({
+            await getMessaging().send({
                 token,
                 data: payloadData
             });
@@ -110,7 +111,7 @@ export class NotificationsService implements OnModuleInit {
         for (let offset = 0; offset < tokens.length; offset += FCM_MAX_BATCH_SIZE) {
             const batch = tokens.slice(offset, offset + FCM_MAX_BATCH_SIZE);
             try {
-                const response = await admin.messaging().sendEachForMulticast({
+                const response = await getMessaging().sendEachForMulticast({
                     tokens: batch,
                     data: payloadData
                 });

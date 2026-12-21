@@ -13,6 +13,7 @@ const result = await Bun.build({
     '@nestjs/common',
     '@nestjs/core',
     'fastify',
+    '@fastify/static',
     'class-transformer'
   ],
 });

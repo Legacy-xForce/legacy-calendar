@@ -12,11 +12,7 @@ import type {
 } from '../types/Chat';
 
 type MaybeRefNumber =
-    | number
-    | null
-    | undefined
-    | Ref<number | null | undefined>
-    | ComputedRef<number | null | undefined>;
+    number | null | undefined | Ref<number | null | undefined> | ComputedRef<number | null | undefined>;
 
 type TypingUser = {
     userId: number;

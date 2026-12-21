@@ -79,6 +79,10 @@ export default defineConfig({
             injectManifest: {
                 rollupFormat: 'iife'
             },
+            // The docs route is a large, lazy-loaded chunk. Keep the default
+            // 2 MiB precache limit (it stays out of the precache manifest) and
+            // warn instead of failing the build, as v1 did.
+            showMaximumFileSizeToCacheInBytesWarning: true,
             registerType: 'autoUpdate',
             injectRegister: 'auto',
             devOptions: {
