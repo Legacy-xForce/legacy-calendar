@@ -229,6 +229,16 @@ describe('Socket.IO API token authentication', () => {
         expect(message.text).toBe('write token can send');
     }, 20_000);
 
+    test('enforces a read-only OIDC access token on chat writes', async () => {
+        const token = signSessionToken(host.authId, host.username, '1h', { scope: 'calendar.read' }, 'at+jwt');
+        const socket = await connect(app, { token });
+        sockets.push(socket);
+
+        const error = nextEvent<{ code: number }>(socket, 'error');
+        socket.emit('sendMessage', { eventId, text: 'read-only' });
+        expect((await error).code).toBe(403);
+    });
+
     test('supports the full chat mutation flow with a write token', async () => {
         const readSocket = await connect(app, { apiToken: readToken });
         sockets.push(readSocket);

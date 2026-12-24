@@ -242,13 +242,14 @@ export async function createUser(app: TestApp, label: string, options: { admin?:
 
 /**
  * An access token as Legacy Auth issues it for a user with the calendar scope.
- * `claims` overrides or adds payload claims (e.g. another `aud` or `scopes`).
+ * Pass an access-token header type and claim overrides for OIDC fixtures.
  */
 export function signSessionToken(
     authId: string,
     username: string,
     expiresIn: SignOptions['expiresIn'] = '1h',
-    claims: Record<string, unknown> = {}
+    claims: Record<string, unknown> = {},
+    typ = 'JWT'
 ): string {
     return jwt.sign(
         {
@@ -262,7 +263,7 @@ export function signSessionToken(
             ...claims
         },
         authKeys.privateKey,
-        { algorithm: 'ES256', keyid: AUTH_KEY_ID, expiresIn }
+        { algorithm: 'ES256', keyid: AUTH_KEY_ID, expiresIn, header: { alg: 'ES256', typ } }
     );
 }
 

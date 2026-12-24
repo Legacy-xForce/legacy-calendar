@@ -92,18 +92,36 @@ describe('Legacy Auth token checks', () => {
         expect(await profileStatus(token)).toBe(401);
     });
 
-    test('accepts an OpenID Provider token that names its scopes in `scope`', async () => {
+    test('accepts an OIDC Calendar token without legacy claims and enforces its read-only scope', async () => {
         const { authId, username } = freshIdentity('op');
-        const token = signSessionToken(authId, username, '1h', {
-            scopes: undefined,
-            scope: 'openid profile calendar.read calendar.write'
-        });
-        expect(await profileStatus(token)).toBe(201);
+        const bearer = signSessionToken(
+            authId,
+            username,
+            '1h',
+            {
+                type: undefined,
+                scopes: undefined,
+                scope: 'calendar.read',
+                client_id: 'tracker-spa',
+                aud: 'calendar'
+            },
+            'at+jwt'
+        );
+        expect(await profileStatus(bearer)).toBe(201);
+        expect((await http(app, 'GET', '/events', { bearer })).status).toBe(200);
+        expect(
+            (
+                await http(app, 'POST', '/api-tokens', {
+                    bearer,
+                    body: { scope: 'write', name: 'Write token' }
+                })
+            ).status
+        ).toBe(403);
     });
 
-    test('rejects an OpenID Provider token without calendar.read', async () => {
+    test('rejects an OIDC token whose legacy flag conflicts with its granted scope', async () => {
         const { authId, username } = freshIdentity('opnoscope');
-        const token = signSessionToken(authId, username, '1h', { scopes: undefined, scope: 'openid profile' });
+        const token = signSessionToken(authId, username, '1h', { scope: 'openid profile' }, 'at+jwt');
         expect(await profileStatus(token)).toBe(401);
     });
 });

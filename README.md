@@ -30,7 +30,7 @@ The project is designed around a real-time, mobile-friendly workflow: users can 
 - NestJS 11
 - Prisma 7 with PostgreSQL
 - Socket.IO for event chat and live updates
-- Legacy Auth (OIDC) access tokens, verified via JWKS through Passport JWT
+- Legacy Auth OIDC access tokens verified against the issuer and its JWKS. Calendar requires a `calendar` audience and `calendar.read`. HTTP and chat mutations also require `calendar.write`. Local Calendar roles are checked separately.
 - Scalar for interactive API documentation (generated from the OpenAPI schema)
 - Firebase Admin for push notifications
 - Multer-based file uploads

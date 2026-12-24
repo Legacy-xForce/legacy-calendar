@@ -9,6 +9,7 @@ export interface RequestWithUser extends Request {
         id?: number;
         username: string;
         isAdmin: boolean;
+        tokenScope?: ApiTokenScope;
     };
     impersonatorUserId?: number | null;
     /** How the current request was authenticated. */

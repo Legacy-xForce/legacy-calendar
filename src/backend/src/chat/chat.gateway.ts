@@ -375,11 +375,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
                 return;
             }
 
-            const user: SocketUser = {
-                userId: identity.userId,
-                username: identity.username,
-                isAdmin: identity.isAdmin
-            };
+            const user: SocketUser = identity;
 
             (socket.data as { user?: SocketUser }).user = user;
             this.logger.debug('Socket authenticated', {
@@ -477,7 +473,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
         if (user.tokenScope === ApiTokenScope.read) {
             client.emit('error', {
                 code: 403,
-                message: 'This API token is read-only and cannot perform write operations'
+                message: 'This token is read-only and cannot perform write operations'
             });
             return null;
         }

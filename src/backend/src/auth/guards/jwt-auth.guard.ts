@@ -43,7 +43,11 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
         }
 
         request.authMethod = 'session';
-        return (await super.canActivate(context)) as boolean;
+        const allowed = (await super.canActivate(context)) as boolean;
+        if (request.user.tokenScope && !this.isRequestAllowed(request.user.tokenScope, request)) {
+            throw new ForbiddenException('This access token is read-only and cannot perform write operations');
+        }
+        return allowed;
     }
 
     handleRequest<TUser = any>(err: any, user: TUser, _info: any): TUser {

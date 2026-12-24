@@ -2,21 +2,21 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import jwt from 'jsonwebtoken';
 import * as jwksRsa from 'jwks-rsa';
+import { ApiTokenScope } from '../../prisma/generated/client.js';
 import { UsersService } from '../users/users.service.js';
 import { resolveAuthIssuer, resolveJwksUri } from '../config/jwks.js';
 
 export type AuthTokenPayload = {
     sub: string;
     username?: string;
-    role?: 'admin' | 'user';
     // RFC 9068 scope string of tokens from the OpenID Provider ("calendar.read calendar.write").
     scope?: string;
     // Legacy Auth access token claims.
     type?: string;
     iss?: string;
     aud?: string | string[];
-    sid?: string;
-    scopes?: { calendar?: boolean; tracker?: boolean };
+    exp?: number;
+    scopes?: { calendar?: boolean };
 };
 
 // The `aud` (and `scopes` key) Legacy Auth uses for this app.
@@ -24,28 +24,23 @@ const CALENDAR_AUDIENCE = 'calendar';
 // The OpenID Provider's scope for reading the calendar; every calendar grant includes it.
 const CALENDAR_READ_SCOPE = 'calendar.read';
 
-/** The `alg` from a token's header, without verifying anything. */
-export function tokenAlgorithm(rawToken: string | null | undefined): string | undefined {
-    if (!rawToken) {
-        return undefined;
-    }
-    const decoded = jwt.decode(rawToken, { complete: true }) as {
-        header?: { alg?: string };
-    } | null;
-    return decoded?.header?.alg;
+/** Reads the header of the same bearer token Passport has already verified. */
+export function tokenType(rawToken: string | null): string | undefined {
+    return rawToken ? jwt.decode(rawToken, { complete: true })?.header.typ : undefined;
 }
 
 export type AuthIdentity = {
     userId: number;
     username: string;
     isAdmin: boolean;
+    tokenScope: ApiTokenScope;
 };
 
 /**
  * Single identity resolution path for HTTP and Socket.IO. It
  * owns token verification (ES256 against Legacy Auth's JWKS) and the local
  * account lookup. A token is accepted only when Legacy Auth issued it for the
- * calendar (see grantsCalendar).
+ * calendar and grants access to it.
  */
 @Injectable()
 export class AuthIdentityService {
@@ -66,52 +61,53 @@ export class AuthIdentityService {
     }
 
     async resolveToken(token: string): Promise<AuthIdentity | null> {
-        const { payload, algorithm } = await this.verifyToken(token);
-        return this.resolvePayload(payload, algorithm);
+        const key = await this.getVerificationKey(token);
+        const { header, payload } = jwt.verify(token, key, { algorithms: ['ES256'], complete: true });
+        if (typeof payload === 'string') return null;
+        return this.resolvePayload(payload as AuthTokenPayload, header.typ);
     }
 
-    /**
-     * Maps a verified token's payload to a local account. `algorithm` is the
-     * one the signature was verified with; only Legacy Auth's ES256 is accepted.
-     */
-    async resolvePayload(payload: AuthTokenPayload, algorithm: string | undefined): Promise<AuthIdentity | null> {
+    /** Maps an ES256-verified Calendar token to an account and its delegated scope. */
+    async resolvePayload(payload: AuthTokenPayload, type: string | undefined): Promise<AuthIdentity | null> {
         const username = typeof payload.username === 'string' ? payload.username.trim() : '';
-        if (!username || algorithm !== 'ES256' || !this.grantsCalendar(payload)) {
+        const tokenScope = this.calendarScope(payload, type);
+        if (!username || typeof payload.sub !== 'string' || !payload.sub || !tokenScope) {
             return null;
         }
 
-        const user = await this.usersService.syncFromAuth({
-            authId: payload.sub,
-            username
-        });
-        if (!user) {
-            return null;
-        }
+        const user = await this.usersService.syncFromAuth({ authId: payload.sub, username });
+        if (!user) return null;
 
         return {
             userId: user.id,
             username: user.username,
-            isAdmin: user.isAdmin
+            isAdmin: user.isAdmin,
+            tokenScope
         };
     }
 
-    /**
-     * Legacy Auth signs one key for every app, so a valid signature only proves
-     * the user signed in somewhere. The token must also come from the expected
-     * issuer, name the calendar in `aud`, and carry the calendar scope that
-     * admins toggle in the Legacy Auth console: the legacy `scopes.calendar`
-     * flag, or `calendar.read` in the OpenID Provider's `scope` string (the flag
-     * is only kept there for the transition).
-     */
-    private grantsCalendar(payload: AuthTokenPayload): boolean {
-        const audiences = Array.isArray(payload.aud) ? payload.aud : payload.aud ? [payload.aud] : [];
-        const scopes = typeof payload.scope === 'string' ? payload.scope.split(' ') : [];
-        return (
-            payload.type === 'access' &&
-            payload.iss === this.authIssuer &&
-            audiences.includes(CALENDAR_AUDIENCE) &&
-            (payload.scopes?.calendar === true || scopes.includes(CALENDAR_READ_SCOPE))
-        );
+    private calendarScope(payload: AuthTokenPayload, type: string | undefined): ApiTokenScope | null {
+        const audiences = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+        if (
+            payload.iss !== this.authIssuer ||
+            !audiences.includes(CALENDAR_AUDIENCE) ||
+            !Number.isFinite(payload.exp)
+        ) {
+            return null;
+        }
+
+        const header = type?.toLowerCase();
+        if (header === 'at+jwt' || header === 'application/at+jwt') {
+            const scopes = typeof payload.scope === 'string' ? payload.scope.split(' ') : [];
+            if (!scopes.includes(CALENDAR_READ_SCOPE)) return null;
+            return scopes.includes('calendar.write') ? ApiTokenScope.write : ApiTokenScope.read;
+        }
+
+        // Password-login tokens predate read/write delegation and had full access.
+        if (header === 'jwt' && payload.type === 'access' && payload.scopes?.calendar === true) {
+            return ApiTokenScope.write;
+        }
+        return null;
     }
 
     /**
@@ -135,15 +131,5 @@ export class AuthIdentityService {
 
         const signingKey = await this.jwksClient.getSigningKey(kid);
         return signingKey.getPublicKey();
-    }
-
-    private async verifyToken(token: string): Promise<{ payload: AuthTokenPayload; algorithm: string }> {
-        const key = await this.getVerificationKey(token);
-        const payload = jwt.verify(token, key, { algorithms: ['ES256'] });
-        if (!payload || typeof payload === 'string') {
-            throw new Error('Invalid token payload');
-        }
-
-        return { payload: payload as AuthTokenPayload, algorithm: 'ES256' };
     }
 }
