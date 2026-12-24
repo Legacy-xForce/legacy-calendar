@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, toRef } from 'vue';
+import { computed, shallowRef, toRef, watch } from 'vue';
 import Dialog from 'primevue/dialog';
 import Button from 'primevue/button';
 import Textarea from 'primevue/textarea';
@@ -22,6 +22,31 @@ const emit = defineEmits<{
 const route = useRoute();
 const router = useRouter();
 const isMobile = useMediaQuery(MOBILE_QUERY);
+const viewportStyle = shallowRef<{ top: string; height: string }>();
+
+watch(
+    () => props.visible && isMobile.value,
+    (active, _, onCleanup) => {
+        if (!active) return;
+        const viewport = window.visualViewport;
+        if (!viewport) return;
+
+        const syncViewport = () => {
+            // The keyboard can shrink and pan the visual viewport without resizing the layout viewport.
+            viewportStyle.value =
+                viewport.scale === 1 ? { top: `${viewport.offsetTop}px`, height: `${viewport.height}px` } : undefined;
+        };
+
+        syncViewport();
+        viewport.addEventListener('resize', syncViewport);
+        viewport.addEventListener('scroll', syncViewport);
+        onCleanup(() => {
+            viewport.removeEventListener('resize', syncViewport);
+            viewport.removeEventListener('scroll', syncViewport);
+        });
+    },
+    { immediate: true }
+);
 
 const currentSection = computed(() => getCurrentSection(route.path, route.name));
 const currentEventPath = computed(() => {
@@ -88,9 +113,13 @@ const canSend = computed(() => !!draftText.value.trim() || !!selectedFile.value)
         :style="isMobile ? undefined : { width: '44rem' }"
         :draggable="false"
         :pt="{
-            root: { class: isMobile ? 'rounded-none! border-none!' : '' },
+            mask: { style: isMobile ? viewportStyle : undefined },
+            root: {
+                class: isMobile ? 'rounded-none! border-none!' : '',
+                style: isMobile ? { maxHeight: '100%' } : undefined
+            },
             header: { class: 'border-b border-line py-3!' },
-            content: { class: `p-0! flex flex-col ${isMobile ? '' : 'h-[min(80vh,52rem)]'}` },
+            content: { class: `p-0! flex flex-col ${isMobile ? 'min-h-0 overflow-hidden!' : 'h-[min(80vh,52rem)]'}` },
             footer: { class: 'border-t border-line p-2.5! pb-[max(0.625rem,env(safe-area-inset-bottom))]!' }
         }"
     >
