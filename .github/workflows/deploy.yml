@@ -167,7 +167,8 @@ jobs:
           subject-digest: ${{ steps.subject.outputs.digest }}
           push-to-registry: true
 
-      - name: Trigger Coolify deployment
+      - name: Deploy to Coolify and wait for completion
+        timeout-minutes: 8
         if: github.ref == 'refs/heads/main'
         env:
           COOLIFY_WEBHOOK: ${{ secrets.COOLIFY_WEBHOOK }}
@@ -177,9 +178,35 @@ jobs:
             echo "::warning::COOLIFY_WEBHOOK and COOLIFY_TOKEN are not configured; skipping Coolify deployment."
             exit 0
           fi
-          # Coolify rejects GET with 405; the deploy endpoint is POST-only.
-          curl --fail-with-body --silent --show-error \
+          deploy_url=${COOLIFY_WEBHOOK%%\?*}
+          if [[ "$deploy_url" != */api/v1/deploy ]]; then
+            echo "::error::COOLIFY_WEBHOOK must use the Coolify /api/v1/deploy endpoint."
+            exit 1
+          fi
+          deployment=$(curl --fail --silent --show-error --max-time 20 \
             --request POST "$COOLIFY_WEBHOOK" \
             --header "Authorization: Bearer $COOLIFY_TOKEN" \
             --header "Content-Type: application/json" \
-            --data '{"force": false}'
+            --data '{"force": false}')
+          deployment_id=$(jq -er '.deployments | select(length == 1) | .[0].deployment_uuid | strings | select(test("^[a-zA-Z0-9-]+$"))' <<< "$deployment")
+          status_url="${deploy_url%/deploy}/deployments/$deployment_id"
+          echo "Waiting for Coolify deployment $deployment_id."
+
+          for attempt in {1..30}; do
+            status=$(curl --fail --silent --show-error --max-time 20 \
+              --header "Authorization: Bearer $COOLIFY_TOKEN" "$status_url" | jq -er '.status')
+            case "$status" in
+              finished)
+                echo "Coolify deployment $deployment_id finished."
+                exit 0
+                ;;
+              queued|in_progress) sleep 10 ;;
+              *)
+                echo "::error::Coolify deployment $deployment_id did not finish successfully."
+                exit 1
+                ;;
+            esac
+          done
+
+          echo "::error::Timed out waiting for Coolify deployment $deployment_id."
+          exit 1
