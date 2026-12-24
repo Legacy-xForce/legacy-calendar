@@ -108,7 +108,10 @@ describe('Legacy Auth token checks', () => {
             'at+jwt'
         );
         expect(await profileStatus(bearer)).toBe(201);
-        expect((await http(app, 'GET', '/events', { bearer })).status).toBe(200);
+        const events = await http(app, 'GET', '/events?start=2026-04-01T00:00:00.000Z&end=2026-05-01T00:00:00.000Z', {
+            bearer
+        });
+        expect(events.status).toBe(200);
         expect(
             (
                 await http(app, 'POST', '/api-tokens', {
