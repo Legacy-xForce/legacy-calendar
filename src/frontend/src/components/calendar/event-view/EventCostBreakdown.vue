@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { useToast } from 'primevue/usetoast';
 import UserAvatar from '../../UserAvatar.vue';
 import BankLogo from '../../BankLogo.vue';
+import RevolutLogo from '../../RevolutLogo.vue';
 import PaymentLinkRow from './PaymentLinkRow.vue';
 import type { Event, EventPersonSummary } from '../../../types/Event';
 import { formatCurrency } from '../../../utils/format';
@@ -135,18 +136,20 @@ const isGoing = computed(() => userParticipantStatus.value === 'ACCEPTED');
                 </div>
                 <PaymentLinkRow
                     v-if="host.paypalUsername"
-                    icon="pi pi-paypal"
                     label="PayPal"
                     :username="host.paypalUsername"
                     :href="buildPaypalMeUrl(host.paypalUsername, userTotalShare)"
-                />
+                >
+                    <template #icon><i class="pi pi-paypal text-sm"></i></template>
+                </PaymentLinkRow>
                 <PaymentLinkRow
                     v-if="host.revolutUsername"
-                    icon="pi pi-money-bill"
                     label="Revolut"
                     :username="host.revolutUsername"
                     :href="buildRevolutMeUrl(host.revolutUsername, userTotalShare)"
-                />
+                >
+                    <template #icon><RevolutLogo class="text-sm" /></template>
+                </PaymentLinkRow>
                 <div v-if="host.ibanNumber" class="flex items-center gap-3.5 px-4 py-3">
                     <BankLogo
                         :iban="host.ibanNumber"
