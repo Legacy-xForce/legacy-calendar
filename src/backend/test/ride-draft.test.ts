@@ -3,56 +3,83 @@ import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import type { EventsRepository, EventWithRelations } from '../src/events/events.repository.js';
 import { EventsService } from '../src/events/events.service.js';
 
+function user(id: number, username: string, authId: string): EventWithRelations['host'] {
+    return {
+        id,
+        username,
+        authId,
+        isAdmin: false,
+        paypalUsername: null,
+        ibanNumber: null,
+        ibanAccountHolder: null,
+        revolutUsername: null
+    };
+}
+
 test('limits ride drafts to eligible viewers and imports each leg’s seats and guest assignments', async () => {
-    const event = {
-        id: 1,
+    const eventId = 1;
+    const createdAt = new Date('2026-12-29T12:00:00Z');
+    type Attendance = EventWithRelations['participants'][number];
+    const attendances: Partial<Attendance>[] = [
+        {
+            userId: 20,
+            user: user(20, 'Driver', 'auth-driver'),
+            transportMode: 'DRIVER',
+            vehicleSeats: 4
+        },
+        {
+            userId: 21,
+            user: user(21, 'Split Driver', 'auth-split'),
+            transportMode: 'DRIVER',
+            vehicleSeats: 5,
+            vehicleSeatsOutbound: 5,
+            vehicleSeatsReturn: 2
+        },
+        { userId: 22, user: user(22, 'Pending', 'auth-pending'), status: 'PENDING' },
+        { userId: 23, user: user(23, 'Independent', 'auth-independent'), transportMode: 'SELF' },
+        { guestParticipantId: 1, guestParticipant: { id: 1, displayName: 'Guest' } },
+        { guestParticipantId: 2, guestParticipant: { id: 2, displayName: 'Other guest' } }
+    ];
+    const event: EventWithRelations = {
+        id: eventId,
         hostId: 10,
+        host: user(10, 'Host', 'auth-host'),
         title: 'Carpool',
+        color: null,
+        description: null,
         location: 'Venue',
         locationDetails: { lat: 41.9028, lon: 12.4964 },
-        coHosts: [{ userId: 11 }],
-        participants: [
-            {
-                userId: 20,
-                user: { username: 'Driver', authId: 'auth-driver' },
-                status: 'ACCEPTED',
-                transportMode: 'DRIVER',
-                vehicleSeats: 4,
-                vehicleSeatsOutbound: 0,
-                vehicleSeatsReturn: 0
-            },
-            {
-                userId: 21,
-                user: { username: 'Split Driver', authId: 'auth-split' },
-                status: 'ACCEPTED',
-                transportMode: 'DRIVER',
-                vehicleSeats: 5,
-                vehicleSeatsOutbound: 5,
-                vehicleSeatsReturn: 2
-            },
-            { userId: 22, status: 'PENDING', transportMode: 'NEEDS_RIDE' },
-            { userId: 23, status: 'ACCEPTED', transportMode: 'SELF' },
-            {
-                userId: null,
-                guestParticipantId: 1,
-                guestParticipant: { displayName: 'Guest' },
-                status: 'ACCEPTED',
-                transportMode: 'NEEDS_RIDE'
-            },
-            {
-                userId: null,
-                guestParticipantId: 2,
-                guestParticipant: { displayName: 'Other guest' },
-                status: 'ACCEPTED',
-                transportMode: 'NEEDS_RIDE'
-            }
-        ],
+        startTime: createdAt,
+        endTime: null,
+        updatedAt: createdAt,
+        isOpen: true,
+        isPrivate: true,
+        participationDeadline: null,
+        features: [],
+        coHosts: [{ eventId, userId: 11, user: user(11, 'Co-host', 'auth-cohost'), addedAt: createdAt }],
+        participants: attendances.map((attendance, index) => ({
+            id: index + 1,
+            eventId,
+            createdAt,
+            userId: null,
+            user: null,
+            guestParticipantId: null,
+            guestParticipant: null,
+            status: 'ACCEPTED',
+            transportMode: 'NEEDS_RIDE',
+            vehicleSeats: 0,
+            vehicleSeatsOutbound: 0,
+            vehicleSeatsReturn: 0,
+            hasPaid: false,
+            features: [],
+            ...attendance
+        })),
         rideAssignments: [
-            { passengerId: -1, driverId: 20, direction: 'OUTBOUND' },
-            { passengerId: -2, driverId: 21, direction: 'OUTBOUND' },
-            { passengerId: -2, driverId: 20, direction: 'RETURN' }
+            { id: 1, eventId, passengerId: -1, driverId: 20, direction: 'OUTBOUND' },
+            { id: 2, eventId, passengerId: -2, driverId: 21, direction: 'OUTBOUND' },
+            { id: 3, eventId, passengerId: -2, driverId: 20, direction: 'RETURN' }
         ]
-    } as EventWithRelations;
+    };
     const repository = {
         findOne: (id: number, userId: number) => Promise.resolve(id === event.id && userId !== 99 ? event : null)
     } as EventsRepository;
