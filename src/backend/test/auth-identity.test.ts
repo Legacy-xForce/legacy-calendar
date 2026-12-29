@@ -1,6 +1,15 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import jwt from 'jsonwebtoken';
-import { http, signSessionToken, startTestApp, TEST_AUTH_ISSUER, type TestApp } from './helpers.js';
+import type { RideDraftDto } from '../src/events/dto/ride-draft.dto.js';
+import {
+    createUser,
+    http,
+    signSessionToken,
+    startTestApp,
+    TEST_ADDRESS,
+    TEST_AUTH_ISSUER,
+    type TestApp
+} from './helpers.js';
 
 function freshIdentity(label: string): { authId: string; username: string } {
     const suffix = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -120,6 +129,84 @@ describe('Legacy Auth token checks', () => {
                 })
             ).status
         ).toBe(403);
+    });
+
+    test('a Tracker calendar.read token loads both legs of a real event ride draft', async () => {
+        const host = await createUser(app, 'ridehost');
+        const driver = await createUser(app, 'ridedriver');
+        const passenger = await createUser(app, 'ridepassenger');
+        const created = await http<{ id: number }>(app, 'POST', '/events', {
+            bearer: host.token,
+            body: {
+                title: 'Calendar dinner',
+                startTime: new Date(Date.now() + 86_400_000).toISOString(),
+                participants: [driver.id, passenger.id],
+                isPrivate: true,
+                ...TEST_ADDRESS
+            }
+        });
+        expect(created.status).toBe(201);
+        const eventPath = `/events/${created.body.id}`;
+        const readToken = (aud: 'calendar' | 'tracker') =>
+            signSessionToken(
+                driver.authId,
+                driver.username,
+                '1h',
+                {
+                    type: undefined,
+                    scopes: undefined,
+                    scope: 'calendar.read',
+                    client_id: 'tracker-mobile',
+                    aud
+                },
+                'at+jwt'
+            );
+        const outboundPath = `${eventPath}/ride-draft?leg=outbound`;
+
+        expect((await http(app, 'GET', outboundPath, { bearer: readToken('calendar') })).status).toBe(403);
+        expect(
+            (
+                await http(app, 'POST', `${eventPath}/join`, {
+                    bearer: driver.token,
+                    body: { transportMode: 'DRIVER', vehicleSeatsOutbound: 4, vehicleSeatsReturn: 2 }
+                })
+            ).status
+        ).toBe(201);
+        expect(
+            (
+                await http(app, 'POST', `${eventPath}/join`, {
+                    bearer: passenger.token,
+                    body: { transportMode: 'NEEDS_RIDE' }
+                })
+            ).status
+        ).toBe(201);
+        expect(
+            (
+                await http(app, 'POST', `${eventPath}/assign-ride`, {
+                    bearer: host.token,
+                    body: { driverId: driver.id, passengerId: passenger.id, direction: 'OUTBOUND' }
+                })
+            ).status
+        ).toBe(201);
+
+        const outbound = await http<RideDraftDto>(app, 'GET', outboundPath, { bearer: readToken('calendar') });
+        const returning = await http<RideDraftDto>(app, 'GET', `${eventPath}/ride-draft?leg=return`, {
+            bearer: readToken('calendar')
+        });
+        expect(outbound.status).toBe(200);
+        expect(returning.status).toBe(200);
+        expect(outbound.body.point).toEqual({
+            latitude: TEST_ADDRESS.locationDetails.lat,
+            longitude: TEST_ADDRESS.locationDetails.lon
+        });
+        expect(outbound.body.participants.find((person) => person.id === driver.id)).toMatchObject({
+            authId: driver.authId,
+            passengerSeats: 3
+        });
+        expect(returning.body.participants.find((person) => person.id === driver.id)?.passengerSeats).toBe(1);
+        expect(outbound.body.participants.find((person) => person.id === passenger.id)?.driverId).toBe(driver.id);
+        expect(returning.body.participants.find((person) => person.id === passenger.id)?.driverId).toBeNull();
+        expect((await http(app, 'GET', outboundPath, { bearer: readToken('tracker') })).status).toBe(401);
     });
 
     test('rejects an OIDC token whose legacy flag conflicts with its granted scope', async () => {
