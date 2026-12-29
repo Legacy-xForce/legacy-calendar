@@ -4,7 +4,7 @@ import type { Event, EventParticipant, RideDirection } from '../../../types/Even
 import UserAvatar from '../../UserAvatar.vue';
 import { injectEventView } from '../../../composables/useEventView';
 
-defineProps<{
+const props = defineProps<{
     event: Event;
 }>();
 
@@ -19,8 +19,21 @@ const {
     getAvailableSeats,
     getAssignedPassengers,
     hasSplitSeats,
-    currentUser
+    currentUser,
+    userParticipantStatus,
+    isGuestMode
 } = injectEventView();
+
+const canPlanRide = computed(
+    () => !isGuestMode && !!currentUser.value && (isHost.value || userParticipantStatus.value === 'ACCEPTED')
+);
+const trackerUrl = import.meta.env.VITE_TRACKER_WEB_URL || 'https://legacytracker.pages.dev';
+
+function rideLink(leg: 'outbound' | 'return') {
+    const url = new URL('/ride', trackerUrl);
+    url.search = new URLSearchParams({ event: String(props.event.id), leg }).toString();
+    return url.href;
+}
 
 const canEditRides = computed(
     () => (isHost.value || drivers.value.some((driver) => driver.id === currentUser.value?.id)) && !isEnded.value
@@ -125,13 +138,25 @@ const driverCardClass = (driverId: number, seatsLeft: number) => {
 </script>
 
 <template>
-    <section v-if="hasAnyone" class="flex flex-col gap-2">
+    <section v-if="hasAnyone || canPlanRide" class="flex flex-col gap-2">
         <div class="flex items-baseline justify-between gap-3">
             <h3 class="eyebrow m-0">Rides</h3>
             <span v-if="needsRide.length" class="text-meta tabular text-amber-200">
                 {{ needsRide.length }} {{ needsRide.length === 1 ? 'needs' : 'need' }} a ride
             </span>
-            <span v-else class="text-meta text-muted">Everyone is sorted</span>
+            <span v-else-if="hasAnyone" class="text-meta text-muted">Everyone is sorted</span>
+        </div>
+
+        <div v-if="canPlanRide" class="grid grid-cols-2 gap-2">
+            <a
+                v-for="direction in DIRECTIONS"
+                :key="direction.value"
+                :href="rideLink(direction.value === 'OUTBOUND' ? 'outbound' : 'return')"
+                class="pressable border-line bg-raised text-fg hover:border-accent/50 flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-center text-sm font-medium"
+            >
+                <i class="pi" :class="direction.value === 'OUTBOUND' ? 'pi-car' : 'pi-home'" aria-hidden="true"></i>
+                {{ direction.value === 'OUTBOUND' ? 'Plan ride there' : 'Plan ride home' }}
+            </a>
         </div>
 
         <div

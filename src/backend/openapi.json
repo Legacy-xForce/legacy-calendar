@@ -474,6 +474,63 @@
         ]
       }
     },
+    "/events/{id}/ride-draft": {
+      "get": {
+        "operationId": "EventsController_rideDraft",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "leg",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "outbound",
+                "return"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RideDraftDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The viewer is not a host or confirmed attendee"
+          },
+          "404": {
+            "description": "Event not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "Get the carpool draft for one event leg",
+        "tags": [
+          "events"
+        ]
+      }
+    },
     "/events/{id}/invite": {
       "post": {
         "operationId": "EventsController_invite",
@@ -2511,6 +2568,91 @@
           "isOpen",
           "isPrivate",
           "features"
+        ]
+      },
+      "RideDraftPointDto": {
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude"
+        ]
+      },
+      "RideDraftParticipantDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "authId": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "driver",
+              "passenger"
+            ]
+          },
+          "passengerSeats": {
+            "type": "number"
+          },
+          "driverId": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "authId",
+          "name",
+          "role",
+          "passengerSeats",
+          "driverId"
+        ]
+      },
+      "RideDraftDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "point": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RideDraftPointDto"
+              }
+            ]
+          },
+          "participants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RideDraftParticipantDto"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "address",
+          "point",
+          "participants"
         ]
       },
       "UpdateEventDto": {

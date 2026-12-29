@@ -22,9 +22,10 @@ import { attendanceId } from '../common/participant-id.util.js';
 import { featureNameKey } from '../features/features.service.js';
 import { buildNotificationData } from '../notifications/notification-data.util.js';
 import { assertEventNotEnded, resolveFeatureSelection } from './event-guards.js';
-import { isEventManager } from './event-access.util.js';
+import { isEventManager, isEventParticipant } from './event-access.util.js';
 import { EventsRealtime } from './events-realtime.service.js';
 import { AddressDetailsDto } from './dto/address-details.dto.js';
+import { RideDraftDto } from './dto/ride-draft.dto.js';
 
 @Injectable()
 export class EventsService {
@@ -158,6 +159,64 @@ export class EventsService {
         }
 
         return mapEventToDto(event, userId);
+    }
+
+    async rideDraft(id: number, userId: number, leg: 'outbound' | 'return'): Promise<RideDraftDto> {
+        const event = await this.eventsRepo.findOne(id, userId);
+        if (!event) throw new NotFoundException('Event not found');
+        if (!isEventManager(event, userId) && !isEventParticipant(event, userId, { acceptedOnly: true })) {
+            throw new ForbiddenException('Ride planning is available to hosts and confirmed attendees');
+        }
+
+        const attendances = event.participants.filter(
+            (person) =>
+                person.status === 'ACCEPTED' &&
+                (person.transportMode === 'DRIVER' || person.transportMode === 'NEEDS_RIDE')
+        );
+        const drivers = new Map(
+            attendances
+                .filter((person) => person.transportMode === 'DRIVER')
+                .map((person) => [attendanceId(person), person])
+        );
+        const outbound = new Map(
+            event.rideAssignments
+                .filter((ride) => ride.direction === 'OUTBOUND')
+                .map((ride) => [ride.passengerId, ride.driverId])
+        );
+        const returning = new Map(
+            event.rideAssignments
+                .filter((ride) => ride.direction === 'RETURN')
+                .map((ride) => [ride.passengerId, ride.driverId])
+        );
+        const address = event.locationDetails as AddressDetailsDto | null;
+        return {
+            title: event.title,
+            address: event.location ?? null,
+            point:
+                address && Number.isFinite(address.lat) && Number.isFinite(address.lon)
+                    ? { latitude: address.lat, longitude: address.lon }
+                    : null,
+            participants: attendances.map((person) => {
+                const participantId = attendanceId(person);
+                const driver = drivers.get(participantId);
+                const outboundId = outbound.get(participantId);
+                const outboundDriver = outboundId === undefined ? undefined : drivers.get(outboundId);
+                const assigned =
+                    leg === 'outbound'
+                        ? outboundId
+                        : (returning.get(participantId) ??
+                          (outboundDriver && !hasSplitVehicleSeats(outboundDriver) ? outboundId : undefined));
+                const seats = leg === 'return' ? person.vehicleSeatsReturn : person.vehicleSeatsOutbound;
+                return {
+                    id: participantId,
+                    authId: person.user?.authId ?? null,
+                    name: person.user?.username ?? person.guestParticipant!.displayName,
+                    role: driver ? 'driver' : 'passenger',
+                    passengerSeats: driver ? Math.max(0, (seats || person.vehicleSeats) - 1) : 0,
+                    driverId: !driver && assigned !== undefined && drivers.has(assigned) ? assigned : null
+                };
+            })
+        };
     }
 
     async remove(id: number, userId: number, impersonatorId: number | null = null) {

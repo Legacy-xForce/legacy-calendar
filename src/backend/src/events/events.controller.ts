@@ -1,7 +1,10 @@
+import { RideDraftDto } from './dto/ride-draft.dto.js';
 import {
     Controller,
     Get,
+    Header,
     Post,
+    BadRequestException,
     Body,
     Param,
     Delete,
@@ -90,6 +93,20 @@ export class EventsController {
     @ApiResponse({ status: 404, description: 'Event not found' })
     findOne(@Param('id', ParseIntPipe) id: number, @Request() req: RequestWithUser) {
         return this.eventsService.findOne(id, req.user.userId);
+    }
+
+    @ApiBearerAuth()
+    @UseGuards(JwtAuthGuard)
+    @Get(':id/ride-draft')
+    @Header('Cache-Control', 'private, no-store')
+    @ApiOperation({ summary: 'Get the carpool draft for one event leg' })
+    @ApiQuery({ name: 'leg', enum: ['outbound', 'return'], required: true })
+    @ApiResponse({ status: 200, type: RideDraftDto })
+    @ApiResponse({ status: 403, description: 'The viewer is not a host or confirmed attendee' })
+    @ApiResponse({ status: 404, description: 'Event not found' })
+    rideDraft(@Param('id', ParseIntPipe) id: number, @Query('leg') leg: string, @Request() req: RequestWithUser) {
+        if (leg !== 'outbound' && leg !== 'return') throw new BadRequestException('Unknown ride leg');
+        return this.eventsService.rideDraft(id, req.user.userId as number, leg);
     }
 
     @ApiBearerAuth()

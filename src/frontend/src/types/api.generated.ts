@@ -144,6 +144,23 @@ export interface paths {
         patch: operations["EventsController_update"];
         trace?: never;
     };
+    "/events/{id}/ride-draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the carpool draft for one event leg */
+        get: operations["EventsController_rideDraft"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/events/{id}/invite": {
         parameters: {
             query?: never;
@@ -1082,6 +1099,25 @@ export interface components {
             /** @description Features enabled for this event */
             features: components["schemas"]["EventFeatureDto"][];
         };
+        RideDraftPointDto: {
+            latitude: number;
+            longitude: number;
+        };
+        RideDraftParticipantDto: {
+            id: number;
+            authId: string | null;
+            name: string;
+            /** @enum {string} */
+            role: "driver" | "passenger";
+            passengerSeats: number;
+            driverId: number | null;
+        };
+        RideDraftDto: {
+            title: string;
+            address: string | null;
+            point: components["schemas"]["RideDraftPointDto"] | null;
+            participants: components["schemas"]["RideDraftParticipantDto"][];
+        };
         UpdateEventDto: {
             /**
              * @description Title of the event
@@ -1829,6 +1865,43 @@ export interface operations {
             };
             /** @description Forbidden - Only host can update */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventsController_rideDraft: {
+        parameters: {
+            query: {
+                leg: "outbound" | "return";
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RideDraftDto"];
+                };
+            };
+            /** @description The viewer is not a host or confirmed attendee */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Event not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
