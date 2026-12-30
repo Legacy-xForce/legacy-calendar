@@ -5,7 +5,7 @@ import UserAvatar from '../../UserAvatar.vue';
 import BankLogo from '../../BankLogo.vue';
 import RevolutLogo from '../../RevolutLogo.vue';
 import PaymentLinkRow from './PaymentLinkRow.vue';
-import type { Event, EventPersonSummary } from '../../../types/Event';
+import type { Event } from '../../../types/Event';
 import { formatCurrency } from '../../../utils/format';
 import { copyText } from '../../../utils/clipboard';
 import { formatIban, getItalianBankName, normalizeIban } from '../../../utils/iban';
@@ -45,10 +45,6 @@ const copyIban = async (iban: string) => {
     }
     toast.add({ severity: 'success', summary: 'IBAN copied', life: 2500 });
 };
-
-/** Secondary line under the IBAN: the bank (when known) and the account holder. */
-const ibanLabel = (host: EventPersonSummary) =>
-    [getItalianBankName(host.ibanNumber) ?? 'IBAN', host.ibanAccountHolder].filter(Boolean).join(' · ');
 
 const myFeatures = computed(() => (currentUser.value ? getParticipantFeatures(currentUser.value.id) : []));
 const isGoing = computed(() => userParticipantStatus.value === 'ACCEPTED');
@@ -160,7 +156,12 @@ const isGoing = computed(() => userParticipantStatus.value === 'ACCEPTED');
                         <span class="text-body text-fg block truncate font-mono font-medium">{{
                             formatIban(host.ibanNumber!)
                         }}</span>
-                        <span class="text-meta text-muted block truncate">{{ ibanLabel(host) }}</span>
+                        <span class="text-meta text-muted block truncate">{{
+                            getItalianBankName(host.ibanNumber) ?? 'IBAN'
+                        }}</span>
+                        <span v-if="host.ibanAccountHolder" class="text-meta text-muted block break-words">{{
+                            host.ibanAccountHolder
+                        }}</span>
                     </span>
                     <button
                         type="button"
