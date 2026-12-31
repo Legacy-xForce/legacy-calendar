@@ -6,7 +6,12 @@ import { getMessaging, onBackgroundMessage } from 'firebase/messaging/sw';
 import { notificationStorage } from './services/notificationStorage';
 import { createLogger } from './services/logger';
 import { firebaseConfig } from './services/firebaseConfig';
-import { isKnownNotificationCode, resolveNotificationRoute, shouldSuppressNotification } from './utils/notifications';
+import {
+    isKnownNotificationCode,
+    localizeNotificationBody,
+    resolveNotificationRoute,
+    shouldSuppressNotification
+} from './utils/notifications';
 
 declare let self: ServiceWorkerGlobalScope;
 
@@ -36,7 +41,7 @@ onBackgroundMessage(messaging, async (payload) => {
 
     const notificationTitle = payload.notification?.title || payload.data?.title || 'New Message';
     const notificationOptions: NotificationOptions = {
-        body: payload.notification?.body || payload.data?.body,
+        body: localizeNotificationBody(type, payload.notification?.body || payload.data?.body || ''),
         icon: '/icons/icon-192.png',
         data: payload.data
     };

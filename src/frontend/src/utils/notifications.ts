@@ -2,6 +2,23 @@ import { NotificationCode, type NotificationSettings } from '../types/Notificati
 
 const knownCodes = new Set(Object.values(NotificationCode));
 
+/** Localize the UTC timestamps included in event update messages on the receiving device. */
+export function localizeNotificationBody(type: string | undefined, body: string): string {
+    if (type !== NotificationCode.EVENT_UPDATED) return body;
+
+    return body.replace(
+        /(starts at |ends at |RSVP deadline is )(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}) UTC/g,
+        (match, prefix: string, date: string, time: string) => {
+            const instant = new Date(`${date}T${time}:00Z`);
+            if (Number.isNaN(instant.getTime())) return match;
+            return `${prefix}${new Intl.DateTimeFormat(undefined, {
+                dateStyle: 'medium',
+                timeStyle: 'short'
+            }).format(instant)}`;
+        }
+    );
+}
+
 export function isKnownNotificationCode(value: unknown): value is NotificationCode {
     return typeof value === 'string' && knownCodes.has(value as NotificationCode);
 }

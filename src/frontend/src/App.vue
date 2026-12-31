@@ -10,7 +10,12 @@ import { useSessionStore } from './stores/session';
 import { onMessageListener, requestNotificationPermission } from './services/firebase';
 import { notificationStorage } from './services/notificationStorage';
 import { createLogger } from './services/logger';
-import { isKnownNotificationCode, resolveNotificationRoute, shouldSuppressNotification } from './utils/notifications';
+import {
+    isKnownNotificationCode,
+    localizeNotificationBody,
+    resolveNotificationRoute,
+    shouldSuppressNotification
+} from './utils/notifications';
 import { useSheetGestures } from './composables/useSheetGestures';
 import { useSmoothScroll } from './composables/useSmoothScroll';
 
@@ -95,7 +100,7 @@ onMounted(async () => {
             return;
         }
 
-        pushForegroundNotification(title, body, type, eventId);
+        pushForegroundNotification(title, localizeNotificationBody(type, body), type, eventId);
     });
 
     // get the page's title and add "(DEV)" to it if in dev mode
