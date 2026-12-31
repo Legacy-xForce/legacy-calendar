@@ -792,10 +792,10 @@ export interface components {
              */
             coHosts?: number[];
             /**
-             * @description Deadline for participation (ISO 8601).
+             * @description Deadline for participation (ISO 8601); null removes the deadline.
              * @example 2026-02-04T09:00:00Z
              */
-            participationDeadline?: string;
+            participationDeadline?: string | null;
             /**
              * @description Whether the event can be joined spontaneously
              * @example true
@@ -1167,10 +1167,10 @@ export interface components {
              */
             coHosts?: number[];
             /**
-             * @description Deadline for participation (ISO 8601).
+             * @description Deadline for participation (ISO 8601); null removes the deadline.
              * @example 2026-02-04T09:00:00Z
              */
-            participationDeadline?: string;
+            participationDeadline?: string | null;
             /**
              * @description Whether the event can be joined spontaneously
              * @example true

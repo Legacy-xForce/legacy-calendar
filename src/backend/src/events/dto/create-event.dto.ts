@@ -157,12 +157,13 @@ export class CreateEventDto {
     @ApiProperty({
         type: String,
         example: '2026-02-04T09:00:00Z',
-        description: 'Deadline for participation (ISO 8601).',
+        description: 'Deadline for participation (ISO 8601); null removes the deadline.',
+        nullable: true,
         required: false
     })
     @IsDateString()
     @IsOptional()
-    participationDeadline?: string;
+    participationDeadline?: string | null;
 
     @ApiProperty({
         type: Boolean,

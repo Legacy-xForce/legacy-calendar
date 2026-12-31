@@ -47,4 +47,32 @@ describe('event update atomicity', () => {
         expect(after.status).toBe(200);
         expect(after.body.features.map((feature) => feature.id)).toEqual([1]);
     });
+
+    test('a deadline can be removed and stays removed', async () => {
+        const deadline = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+        const set = await http<{ participationDeadline: string | null }>(app, 'PATCH', `/events/${eventId}`, {
+            bearer: host.token,
+            body: { participationDeadline: deadline }
+        });
+        expect(set.status).toBe(200);
+        expect(set.body.participationDeadline).toBe(deadline);
+
+        const unchanged = await http<{ participationDeadline: string | null }>(app, 'PATCH', `/events/${eventId}`, {
+            bearer: host.token,
+            body: { title: 'Updated event' }
+        });
+        expect(unchanged.body.participationDeadline).toBe(deadline);
+
+        const removed = await http<{ participationDeadline: string | null }>(app, 'PATCH', `/events/${eventId}`, {
+            bearer: host.token,
+            body: { participationDeadline: null }
+        });
+        expect(removed.status).toBe(200);
+        expect(removed.body.participationDeadline).toBeNull();
+
+        const after = await http<{ participationDeadline: string | null }>(app, 'GET', `/events/${eventId}`, {
+            bearer: host.token
+        });
+        expect(after.body.participationDeadline).toBeNull();
+    });
 });

@@ -342,7 +342,7 @@ const errors = computed(() => {
     else if (!isEdit.value && end.value && !isEventStartTimeWithinAllowedRange(end.value)) {
         result.end = 'End must be between today and one year from now.';
     }
-    if (start.value && deadline.value && deadline.value > start.value) {
+    if (showDeadline.value && start.value && deadline.value && deadline.value > start.value) {
         result.deadline = 'The reply deadline must be before the start.';
     }
     return result;
@@ -372,7 +372,7 @@ const submit = () => {
         isPrivate: eventVisibility.value === 'private',
         color: eventColor.value,
         features: eventFeaturesPayload(featureDrafts.value),
-        participationDeadline: showDeadline.value && deadline.value ? deadline.value.toISOString() : undefined
+        participationDeadline: showDeadline.value && deadline.value ? deadline.value.toISOString() : null
     });
     return true;
 };
