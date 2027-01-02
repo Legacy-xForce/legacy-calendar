@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, Length, Matches } from 'class-validator';
+import { IsBoolean, IsNotEmpty, IsOptional, IsString, Length, Matches } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateUserDto {
@@ -14,5 +14,7 @@ export class CreateUserDto {
     username!: string;
 
     @ApiProperty({ example: false, description: 'Whether the user is an admin', default: false, required: false })
+    @IsOptional()
+    @IsBoolean()
     isAdmin?: boolean;
 }
